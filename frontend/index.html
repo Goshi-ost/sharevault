@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShareVault · Send sensitive files safely</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/><circle cx="12" cy="15.5" r="1.6" fill="#fff"/></svg>
+      ShareVault
+    </a>
+    <div id="user-menu" class="user-menu" hidden>
+      <span id="user-email"></span>
+      <button id="sign-out" class="btn btn-ghost" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="config-warning" class="banner" hidden>
+      This copy of ShareVault has no js/config.js yet. Run the deploy script, or copy js/config.example.js to js/config.js.
+    </p>
+
+    <!-- Signed out -->
+    <section id="auth-view" class="auth-layout" hidden>
+      <div class="pitch">
+        <h1>Send patient records, contracts and tax forms without leaving them in an inbox forever.</h1>
+        <ul class="features">
+          <li><strong>Encrypted on your computer.</strong> Files are scrambled in your browser before upload. The key travels only inside the link, so we never see your file.</li>
+          <li><strong>Links that expire.</strong> After a set time or number of downloads, the link stops working.</li>
+          <li><strong>A record of every download.</strong> See when each download happened and from which IP address.</li>
+        </ul>
+      </div>
+
+      <div class="card auth-card">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-auth-tab="signin" role="tab">Sign in</button>
+          <button type="button" class="tab" data-auth-tab="signup" role="tab">Create account</button>
+        </div>
+
+        <form id="signin-form" class="stack" data-auth-panel="signin">
+          <label>Work email <input name="email" type="email" autocomplete="username" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+          <button class="link" type="button" data-auth-tab="forgot">Forgot your password?</button>
+        </form>
+
+        <form id="signup-form" class="stack" data-auth-panel="signup" hidden>
+          <label>Work email <input name="email" type="email" autocomplete="username" required></label>
+          <label>Password
+            <input name="password" type="password" autocomplete="new-password" minlength="12" required>
+            <span class="hint">At least 12 characters, with upper- and lowercase letters and a number.</span>
+          </label>
+          <button class="btn btn-primary" type="submit">Create account</button>
+        </form>
+
+        <form id="confirm-form" class="stack" data-auth-panel="confirm" hidden>
+          <p>We emailed a verification code to <strong id="confirm-email"></strong>.</p>
+          <label>Verification code <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+          <button class="btn btn-primary" type="submit">Verify and sign in</button>
+          <button class="link" type="button" id="resend-code">Send a new code</button>
+        </form>
+
+        <form id="forgot-form" class="stack" data-auth-panel="forgot" hidden>
+          <p>We'll email you a code to reset your password.</p>
+          <label>Work email <input name="email" type="email" autocomplete="username" required></label>
+          <div id="reset-fields" class="stack" hidden>
+            <label>Code from the email <input name="code" inputmode="numeric" autocomplete="one-time-code"></label>
+            <label>New password <input name="password" type="password" autocomplete="new-password" minlength="12"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">Send code</button>
+          <button class="link" type="button" data-auth-tab="signin">Back to sign in</button>
+        </form>
+
+        <p id="auth-message" class="message" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- Signed in -->
+    <section id="app-view" class="app-layout" hidden>
+      <div class="card" id="send-card">
+        <h2>Send a file</h2>
+
+        <form id="upload-form" class="stack">
+          <label class="dropzone" id="dropzone">
+            <input id="file-input" type="file" class="visually-hidden">
+            <span class="drop-title" id="drop-title">Drop a file here, or <u>choose one</u></span>
+            <span class="hint" id="drop-hint">Up to 100 MB. It is encrypted on this computer before it is uploaded.</span>
+          </label>
+
+          <label>Label <span class="hint inline">(only you see this, and it is not encrypted, so leave out patient or client names)</span>
+            <input name="label" maxlength="120" placeholder="e.g. Signed lease for unit 4B" autocomplete="off">
+          </label>
+
+          <div class="grid-2">
+            <label>Link expires after
+              <select name="expires">
+                <option value="1">1 hour</option>
+                <option value="24">1 day</option>
+                <option value="72">3 days</option>
+                <option value="168" selected>7 days</option>
+                <option value="720">30 days</option>
+              </select>
+            </label>
+            <label>Download limit
+              <select name="maxDownloads">
+                <option value="1">1 download</option>
+                <option value="3" selected>3 downloads</option>
+                <option value="5">5 downloads</option>
+                <option value="10">10 downloads</option>
+                <option value="">No limit</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-lg" type="submit" id="upload-button">Encrypt and create link</button>
+
+          <div id="progress" class="progress" hidden>
+            <div class="progress-label" id="progress-label">Encrypting…</div>
+            <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+          </div>
+          <p id="upload-message" class="message" role="alert" hidden></p>
+        </form>
+
+        <div id="result" class="result" hidden>
+          <div class="result-head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+              <strong>Your link is ready</strong>
+              <div class="hint" id="result-summary"></div>
+            </div>
+          </div>
+          <div class="copy-row">
+            <input id="share-link" readonly aria-label="Share link">
+            <button class="btn btn-primary" type="button" id="copy-link">Copy link</button>
+          </div>
+          <p class="warning">
+            Copy this link now. It contains the only copy of the decryption key, and ShareVault does not keep it, so it cannot be shown again.
+          </p>
+          <button class="btn btn-ghost" type="button" id="send-another">Send another file</button>
+        </div>
+      </div>
+
+      <div class="card" id="shares-card">
+        <div class="card-head">
+          <h2>Your shares</h2>
+          <button class="btn btn-ghost" type="button" id="refresh-shares">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="shares-table" hidden>
+            <thead>
+              <tr><th>File</th><th>Expires</th><th>Downloads</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="shares-body"></tbody>
+          </table>
+        </div>
+        <p id="shares-empty" class="empty" hidden>Files you send will appear here, with their download history.</p>
+        <p id="shares-message" class="message" role="alert" hidden></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="log-dialog" class="dialog">
+    <div class="dialog-head">
+      <div>
+        <h2 id="log-title">Download activity</h2>
+        <div class="hint" id="log-summary"></div>
+      </div>
+      <button class="btn btn-ghost" type="button" id="log-close" aria-label="Close">Close</button>
+    </div>
+    <div class="table-wrap">
+      <table class="table" id="log-table">
+        <thead><tr><th>When</th><th>IP address</th><th>Device</th><th>Result</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+    <p id="log-empty" class="empty" hidden>No one has opened this link yet.</p>
+    <div class="dialog-foot">
+      <button class="btn btn-ghost" type="button" id="log-export">Export CSV</button>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    Files are encrypted with AES-256 in your browser · Stored encrypted with AWS KMS · Links expire automatically
+  </footer>
+</body>
+</html>

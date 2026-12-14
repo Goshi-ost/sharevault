@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>A file was shared with you · ShareVault</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/download.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/><circle cx="12" cy="15.5" r="1.6" fill="#fff"/></svg>
+      ShareVault
+    </a>
+  </header>
+
+  <main class="narrow">
+    <div class="card recipient-card">
+      <div id="loading" class="center">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Checking your link…</p>
+      </div>
+
+      <div id="file-view" hidden>
+        <p class="eyebrow">A file was shared with you</p>
+        <div class="file-badge">
+          <div class="file-icon" id="file-ext" aria-hidden="true">FILE</div>
+          <div class="file-text">
+            <h1 id="file-name"></h1>
+            <div class="hint" id="file-size"></div>
+          </div>
+        </div>
+        <dl class="facts">
+          <div><dt>Link expires</dt><dd id="file-expires"></dd></div>
+          <div><dt>Downloads left</dt><dd id="file-remaining"></dd></div>
+        </dl>
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="download-button">Download and decrypt</button>
+        <div id="dl-progress" class="progress" hidden>
+          <div class="progress-label" id="dl-progress-label"></div>
+          <div class="progress-track"><div class="progress-bar" id="dl-progress-bar"></div></div>
+        </div>
+        <p id="dl-message" class="message" role="alert" hidden></p>
+        <p class="fine-print">
+          This file is decrypted here in your browser. ShareVault only stores an encrypted copy and cannot read it.
+          The sender can see the time and IP address of each download.
+        </p>
+      </div>
+
+      <div id="error-view" class="center" hidden>
+        <div class="error-icon" aria-hidden="true">!</div>
+        <h1 id="error-title">This link is not available</h1>
+        <p id="error-text"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">ShareVault · End-to-end encrypted file sharing</footer>
+</body>
+</html>

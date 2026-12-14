@@ -1,0 +1,14 @@
+{
+  "name": "sharevault",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Send sensitive files with browser-side encryption, expiring links and a download audit log.",
+  "scripts": {
+    "test": "node --test \"backend/test/*.test.js\" \"tests/*.test.js\"",
+    "dev": "npx --yes http-server frontend -p 8080 -c-1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
